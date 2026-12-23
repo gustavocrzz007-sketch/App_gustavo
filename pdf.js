@@ -32,19 +32,15 @@ function crearPDF(p, c, cfg) {
   const claves = { Gas: 'gas', Electricidad: 'electricidad', 'Refrigeración': 'refrigeracion', 'Cartelería': 'carteleria' };
   const rubros = [...new Set(p.items.map(i => i.rubro))];
   caja(0, 736, 595, 106, AZUL);
-  caja(40, 764, 48, 48, BLANCO);
-  poner(cfg.nombre_profesional.charAt(0), 54, 778, 30, true, AZUL);
   let tam = 20;
-  while (tam > 11 && ancho(limpiar(cfg.nombre_profesional), tam, true) > 310) tam--;
-  poner(cfg.nombre_profesional, 104, 798, tam, true, BLANCO);
-  poner(Object.keys(claves).join(' · '), 104, 780, 9, false, BLANCO);
-  poner([cfg.telefono && 'Tel. ' + cfg.telefono, cfg.cuit && 'CUIT ' + cfg.cuit].filter(Boolean).join(' · '), 104, 766, 9, false, BLANCO);
-  const numero = 'PRE-' + String(p.numero).padStart(4, '0');
+  while (tam > 11 && ancho(limpiar(cfg.nombre_profesional), tam, true) > 370) tam--;
+  poner(cfg.nombre_profesional, 40, 798, tam, true, BLANCO);
+  poner(Object.keys(claves).join(' · '), 40, 780, 9, false, BLANCO);
+  poner([cfg.telefono && 'Tel. ' + cfg.telefono, cfg.cuit && 'CUIT ' + cfg.cuit].filter(Boolean).join(' · '), 40, 766, 9, false, BLANCO);
   der('PRESUPUESTO', 555, 806, 11, true, BLANCO);
-  der(numero, 555, 787, 16, true, BLANCO);
-  der('Fecha: ' + fechaAR(p.fecha), 555, 768, 9, false, BLANCO);
+  der('Fecha: ' + fechaAR(p.fecha), 555, 787, 9, false, BLANCO);
   const mats = rubros.filter(r => cfg['matricula_' + claves[r]]).map(r => `Mat. ${r}: ${cfg['matricula_' + claves[r]]}`);
-  if (mats.length) poner(mats.join(' · '), 104, 748, 8, false, BLANCO);
+  if (mats.length) poner(mats.join(' · '), 40, 748, 8, false, BLANCO);
 
   // Cliente
   y = 708;
