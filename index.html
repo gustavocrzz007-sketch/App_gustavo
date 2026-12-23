@@ -14,6 +14,7 @@
   <input id="buscar" type="search" placeholder="Buscar cliente">
   <button id="nuevo">+ Cliente nuevo</button>
   <ul id="clientes"></ul>
+  <button id="misdatos" class="gris">Mis datos (lo que sale en el PDF)</button>
 </section>
 <form id="ficha" hidden>
   <label>Nombre<input name="nombre" required></label>
@@ -23,6 +24,27 @@
   <label>Observaciones<textarea name="observaciones"></textarea></label>
   <button>Guardar</button><button type="button" id="volver" class="gris">Volver</button>
 </form>
+<section id="propios" hidden><h3>Presupuestos</h3><button id="nuevop">+ Presupuesto</button><ul id="presupuestos"></ul></section>
+<form id="presu" hidden>
+  <h3 id="titulop"></h3>
+  <label>Fecha<input name="fecha" type="date" required></label>
+  <label>Válido por (días)<input name="vigencia_dias" type="number" min="1" required></label>
+  <label>Dirección del trabajo<input name="direccion_trabajo"></label>
+  <div id="items"></div>
+  <button type="button" id="mas" class="gris">+ Otro ítem</button>
+  <label>Horas de tu trabajo (solo para el precio sugerido)<input id="horas" type="number" min="0" step="0.5"></label>
+  <p id="resumen"></p>
+  <label>Seña pedida $<input name="sena" type="number" min="0" step="any"></label>
+  <label>Estado<select name="estado"><option>Borrador</option><option>Enviado</option><option>En seguimiento</option><option>Aprobado</option><option>Rechazado</option><option>Vencido</option></select></label>
+  <button>Guardar</button>
+  <button type="button" id="pdf">Preparar PDF</button>
+  <button type="button" id="compartir" hidden>Enviar PDF</button>
+  <button type="button" id="volverp" class="gris">Volver</button>
+</form>
+<form id="datos" hidden>
+  <div id="camposdatos"></div>
+  <button>Guardar</button><button type="button" id="volverd" class="gris">Volver</button>
+</form>
 <footer>Versión <span id="version"></span> · <button id="probar" class="link">Probar conexión</button></footer>
 </main>
-<script src="config.js"></script><script src="app.js"></script></body></html>
+<script src="config.js"></script><script src="pdf.js"></script><script src="app.js"></script><script src="presupuestos.js"></script></body></html>

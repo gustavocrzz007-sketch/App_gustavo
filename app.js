@@ -2,9 +2,10 @@ const $ = id => document.getElementById(id);
 const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
 const grabar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 let token = leer('token', ''), clientes = leer('clientes', []), cola = leer('cola', []), editando = null, enviando = false;
+let presupuestos = leer('presupuestos', []), config = leer('config', {});
 
 const aviso = t => $('aviso').textContent = t;
-const ver = id => ['ingreso', 'lista', 'ficha'].forEach(s => $(s).hidden = s !== id);
+const ver = id => { ['ingreso', 'lista', 'ficha', 'presu', 'datos'].forEach(s => $(s).hidden = s !== id); if (id !== 'ficha') $('propios').hidden = true; };
 
 async function llamar(datos) {
   const r = await fetch(URL_API, { method: 'POST', body: JSON.stringify({ token, ...datos }) });
@@ -12,8 +13,14 @@ async function llamar(datos) {
 }
 
 function aplicar(c) {
-  const i = clientes.findIndex(x => x.id === c.id);
-  if (i < 0) clientes.push(c); else clientes[i] = c;
+  const lista = c.items ? presupuestos : clientes;
+  const i = lista.findIndex(x => x.id === c.id);
+  if (i < 0) lista.push(c); else lista[i] = c;
+}
+
+function encolar(x) {
+  aplicar(x); cola.push(x);
+  grabar('clientes', clientes); grabar('presupuestos', presupuestos); grabar('cola', cola);
 }
 
 function dibujar() {
@@ -37,6 +44,7 @@ function abrir(c) {
   $('ficha').reset();
   for (const campo of $('ficha').querySelectorAll('[name]')) campo.value = c[campo.name] || '';
   aviso('');
+  mostrarPresupuestos(c);
   ver('ficha');
 }
 
@@ -52,18 +60,18 @@ async function sincronizar() {
     let rechazo = '';
     while (cola.length) {
       const c = cola[0];
-      const r = await llamar({ accion: 'guardarCliente', cliente: c });
+      const r = await llamar(c.items ? { accion: 'guardarPresupuesto', presupuesto: c } : { accion: 'guardarCliente', cliente: c });
       if (!r.ok && r.codigo === 'SESION') return salirPorSesion(r.error);
       if (!r.ok && r.codigo !== 'DATOS') throw new Error(r.error);
-      if (!r.ok) rechazo = 'No se guardó "' + c.nombre + '": ' + r.error;
+      if (!r.ok) rechazo = 'No se guardó ' + (c.items ? 'el presupuesto' : c.nombre) + ': ' + r.error;
       cola.shift(); grabar('cola', cola);
     }
-    const r = await llamar({ accion: 'clientes' });
+    const r = await llamar({ accion: 'datos' });
     if (r.codigo === 'SESION') return salirPorSesion(r.error);
     if (!r.ok) throw new Error(r.error);
-    clientes = r.clientes;
+    clientes = r.clientes; presupuestos = r.presupuestos; config = r.config;
     cola.forEach(aplicar);
-    grabar('clientes', clientes);
+    grabar('clientes', clientes); grabar('presupuestos', presupuestos); grabar('config', config);
     aviso(rechazo);
     dibujar();
   } catch {
@@ -93,8 +101,7 @@ $('ficha').onsubmit = e => {
   const tel = c.telefono.replace(/\D/g, '');
   const rep = clientes.find(x => tel && x.id !== c.id && x.telefono.replace(/\D/g, '') === tel);
   if (rep) return aviso('Ese teléfono ya está cargado en ' + rep.nombre + '.');
-  aplicar(c); cola.push(c);
-  grabar('clientes', clientes); grabar('cola', cola);
+  encolar(c);
   aviso(''); ver('lista'); dibujar(); sincronizar();
 };
 $('nuevo').onclick = () => abrir({});
@@ -105,6 +112,6 @@ $('probar').onclick = async () => {
   catch { aviso('No hay conexión con el servidor.'); }
 };
 window.addEventListener('online', sincronizar);
-$('version').textContent = VERSION;
+$('version').textContent = '0.3';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 if (token) { ver('lista'); dibujar(); sincronizar(); } else ver('ingreso');
