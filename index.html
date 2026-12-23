@@ -1,0 +1,28 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f4e79"><title>Gestión de servicios</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="estilos.css"></head><body>
+<header>Gestión de servicios</header>
+<main>
+<p id="aviso" role="status"></p>
+<form id="ingreso" hidden>
+  <label>Usuario<input name="usuario" autocapitalize="none" required></label>
+  <label>PIN<input name="pin" type="password" inputmode="numeric" required></label>
+  <button>Ingresar</button>
+</form>
+<section id="lista" hidden>
+  <input id="buscar" type="search" placeholder="Buscar cliente">
+  <button id="nuevo">+ Cliente nuevo</button>
+  <ul id="clientes"></ul>
+</section>
+<form id="ficha" hidden>
+  <label>Nombre<input name="nombre" required></label>
+  <label>Teléfono<input name="telefono" type="tel"></label>
+  <label>Dirección<input name="direccion"></label>
+  <label>Email<input name="email" type="email"></label>
+  <label>Observaciones<textarea name="observaciones"></textarea></label>
+  <button>Guardar</button><button type="button" id="volver" class="gris">Volver</button>
+</form>
+<footer>Versión <span id="version"></span> · <button id="probar" class="link">Probar conexión</button></footer>
+</main>
+<script src="config.js"></script><script src="app.js"></script></body></html>
