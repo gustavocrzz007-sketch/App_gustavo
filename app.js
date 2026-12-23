@@ -53,7 +53,9 @@ function salirPorSesion(mensaje) {
 }
 
 // Envía lo pendiente y después trae la lista actualizada.
-async function sincronizar() {
+let enCurso = Promise.resolve();
+function sincronizar() { return enCurso = enCurso.then(enviar); }
+async function enviar() {
   if (!token || enviando) return;
   enviando = true;
   try {
@@ -112,6 +114,6 @@ $('probar').onclick = async () => {
   catch { aviso('No hay conexión con el servidor.'); }
 };
 window.addEventListener('online', sincronizar);
-$('version').textContent = '0.3';
+$('version').textContent = '0.4';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 if (token) { ver('lista'); dibujar(); sincronizar(); } else ver('ingreso');

@@ -1,4 +1,5 @@
 let pActual = null, archivo = null;
+const TEXTO_WA = 'Compartir presupuesto por WhatsApp';
 const pesos = n => '$ ' + Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
 const total = p => p.items.reduce((s, i) => s + i.cantidad * i.precio_unitario, 0);
 const fechaAR = f => f.split('-').reverse().join('/');
@@ -51,11 +52,13 @@ function leerFormulario() {
 }
 
 function calcular() {
-  archivo = null; $('compartir').hidden = true; $('pdf').hidden = false;
+  archivo = null; $('compartir').textContent = TEXTO_WA;
   const p = leerFormulario();
   const horas = Number($('horas').value), valor = Number(config.valor_hora || 0), m = Number(config.margen_objetivo_pct || 30);
   const costo = p.items.reduce((s, i) => s + i.cantidad * i.costo_unitario, 0) + horas * valor;
-  let t = 'Total del presupuesto: ' + pesos(total(p));
+  let t = 'TOTAL (' + p.items.length + (p.items.length === 1 ? ' ítem): ' : ' ítems): ') + pesos(total(p));
+  const sinPrecio = p.items.filter(i => !i.precio_unitario).length;
+  if (sinPrecio) t += ' · Ojo: ' + sinPrecio + ' sin "Precio al cliente", no suman';
   if (costo && m < 100) t += ' · Precio sugerido: ' + pesos(Math.ceil(costo / (1 - m / 100)));
   if (horas && !valor) t += ' · Cargá tu valor hora en Mis datos';
   $('resumen').textContent = t;
@@ -87,31 +90,53 @@ $('nuevop').onclick = () => {
 };
 $('mas').onclick = () => { agregarItem(); calcular(); };
 $('presu').oninput = calcular;
-$('presu').onsubmit = async e => {
-  e.preventDefault();
+// Guarda y devuelve el presupuesto ya numerado por la planilla.
+async function guardarYEsperar() {
+  if (!$('presu').reportValidity()) return;
   const p = guardarP();
   if (!p) return;
-  aviso('Guardando…');
+  aviso('Guardando… puede tardar unos segundos.');
   await sincronizar();
   const g = presupuestos.find(x => x.id === p.id);
-  if (g && g.numero) { abrirPresupuesto(g); aviso('Guardado. Ya podés preparar el PDF.'); }
+  if (g && g.numero && !cola.some(x => x.id === p.id)) { pActual = g; return g; }
+  if (!$('aviso').textContent) aviso('Todavía no se guardó en la planilla. Probá de nuevo con señal.');
+}
+
+function ocupado(si) { $('presu').querySelectorAll('button').forEach(b => b.disabled = si); }
+
+$('presu').onsubmit = async e => {
+  e.preventDefault();
+  ocupado(true);
+  const g = await guardarYEsperar();
+  ocupado(false);
+  if (g) { abrirPresupuesto(g); aviso('Guardado.'); }
 };
-$('pdf').onclick = () => {
-  const g = presupuestos.find(x => x.id === pActual.id);
-  if (!g || !g.numero || cola.some(x => x.id === g.id)) return aviso('Primero tocá Guardar, con señal, para que tenga número.');
-  const c = clientes.find(x => x.id === g.cliente_id);
-  const nombre = 'Presupuesto_' + c.nombre.replace(/[\\/:*?"<>|]/g, '') + '.pdf';
-  archivo = new File([crearPDF(g, c, config)], nombre, { type: 'application/pdf' });
-  $('pdf').hidden = true; $('compartir').hidden = false;
-  aviso('PDF listo (con lo último que guardaste).');
-};
-$('compartir').onclick = async () => {
+
+async function compartir() {
   if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-    await navigator.share({ files: [archivo] }).catch(() => {});
+    try { await navigator.share({ files: [archivo] }); aviso(''); }
+    catch (e) {
+      if (e.name === 'AbortError') return aviso('');
+      $('compartir').textContent = 'Tocá de nuevo para abrir WhatsApp';
+      aviso('El PDF está listo. Tocá el botón verde otra vez.');
+    }
   } else {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(archivo); a.download = archivo.name; a.click();
+    aviso('Este equipo no permite compartir: se descargó el PDF.');
   }
+}
+
+$('compartir').onclick = async () => {
+  if (archivo) return compartir();
+  ocupado(true);
+  const g = await guardarYEsperar();
+  ocupado(false);
+  if (!g) return;
+  $('titulop').textContent = 'Presupuesto N° ' + g.numero;
+  const c = clientes.find(x => x.id === g.cliente_id);
+  archivo = new File([crearPDF(g, c, config)], 'Presupuesto_' + c.nombre.replace(/[\\/:*?"<>|]/g, '') + '.pdf', { type: 'application/pdf' });
+  await compartir();
 };
 $('volverp').onclick = () => { aviso(''); abrir(clientes.find(c => c.id === pActual.cliente_id)); };
 

@@ -14,3 +14,7 @@ footer{font-size:14px;color:#566;text-align:center}
 select{box-sizing:border-box;width:100%;font:inherit;font-size:18px;padding:13px;border-radius:10px}
 .item{background:#fff;border-radius:10px;padding:10px;margin-bottom:10px}
 [hidden]{display:none!important}
+#resumen{font-size:20px;font-weight:700}
+.wa{background:#0b7a3b}
+button:disabled{opacity:.5}
+#aviso:not(:empty){position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px;background:#fff1b8;z-index:5}
