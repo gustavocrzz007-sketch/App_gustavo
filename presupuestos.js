@@ -1,5 +1,4 @@
-let pActual = null, archivo = null;
-const TEXTO_WA = 'Compartir presupuesto por WhatsApp';
+let pActual = null;
 const pesos = n => '$ ' + Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
 const total = p => p.items.reduce((s, i) => s + i.cantidad * i.precio_unitario, 0);
 const fechaAR = f => f.split('-').reverse().join('/');
@@ -10,7 +9,7 @@ function mostrarPresupuestos(c) {
   ul.textContent = '';
   presupuestos.filter(p => p.cliente_id === c.id).forEach(p => {
     const li = document.createElement('li');
-    li.textContent = `${p.numero ? 'N° ' + p.numero : 'Pendiente de enviar'} · ${fechaAR(p.fecha)} · ${pesos(total(p))} · ${p.estado}`;
+    li.textContent = `N° ${p.numero}${cola.some(x => x.id === p.id) ? ' (sin enviar)' : ''} · ${fechaAR(p.fecha)} · ${pesos(total(p))} · ${p.estado}`;
     li.onclick = () => abrirPresupuesto(p);
     ul.append(li);
   });
@@ -30,7 +29,7 @@ function agregarItem(i = { rubro: 'Gas', tipo: 'Mano de obra', cantidad: 1 }) {
   d.className = 'item';
   campo(d, 'Rubro', 'rubro', i.rubro, ['Gas', 'Electricidad', 'Refrigeración', 'Cartelería']);
   campo(d, 'Tipo', 'tipo', i.tipo, ['Mano de obra', 'Material', 'Traslado', 'Otro']);
-  campo(d, 'Descripción', 'descripcion', i.descripcion);
+  campo(d, 'Descripción (opcional)', 'descripcion', i.descripcion);
   campo(d, 'Cantidad', 'cantidad', i.cantidad);
   campo(d, 'Lo que te cuesta a vos, por unidad $', 'costo_unitario', i.costo_unitario);
   campo(d, 'Precio al cliente, por unidad $', 'precio_unitario', i.precio_unitario);
@@ -52,7 +51,6 @@ function leerFormulario() {
 }
 
 function calcular() {
-  archivo = null; $('compartir').textContent = TEXTO_WA;
   const p = leerFormulario();
   const horas = Number($('horas').value), valor = Number(config.valor_hora || 0), m = Number(config.margen_objetivo_pct || 30);
   const costo = p.items.reduce((s, i) => s + i.cantidad * i.costo_unitario, 0) + horas * valor;
@@ -77,7 +75,9 @@ function abrirPresupuesto(p) {
 
 function guardarP() {
   const p = leerFormulario();
-  if (!p.items.length || p.items.some(i => !i.descripcion || !(i.cantidad > 0))) { aviso('Cada ítem necesita descripción y cantidad.'); return; }
+  if (!p.items.length || p.items.some(i => !(i.cantidad > 0))) { aviso('Cada ítem necesita una cantidad mayor que cero.'); return; }
+  // El número se pone en el celular para poder compartir sin esperar.
+  if (!p.numero) p.numero = presupuestos.reduce((m, x) => Math.max(m, Number(x.numero) || 0), 0) + 1;
   pActual = p; encolar(p);
   return p;
 }
@@ -90,53 +90,31 @@ $('nuevop').onclick = () => {
 };
 $('mas').onclick = () => { agregarItem(); calcular(); };
 $('presu').oninput = calcular;
-// Guarda y devuelve el presupuesto ya numerado por la planilla.
-async function guardarYEsperar() {
+$('presu').onsubmit = async e => {
+  e.preventDefault();
+  if (!guardarP()) return;
+  aviso('Guardando…');
+  await sincronizar();
+  if (!cola.length && !$('aviso').textContent) aviso('Guardado.');
+};
+
+// Un solo toque: primero se abre el menú de compartir (el celular lo exige así) y se guarda por detrás.
+$('compartir').onclick = () => {
   if (!$('presu').reportValidity()) return;
   const p = guardarP();
   if (!p) return;
-  aviso('Guardando… puede tardar unos segundos.');
-  await sincronizar();
-  const g = presupuestos.find(x => x.id === p.id);
-  if (g && g.numero && !cola.some(x => x.id === p.id)) { pActual = g; return g; }
-  if (!$('aviso').textContent) aviso('Todavía no se guardó en la planilla. Probá de nuevo con señal.');
-}
-
-function ocupado(si) { $('presu').querySelectorAll('button').forEach(b => b.disabled = si); }
-
-$('presu').onsubmit = async e => {
-  e.preventDefault();
-  ocupado(true);
-  const g = await guardarYEsperar();
-  ocupado(false);
-  if (g) { abrirPresupuesto(g); aviso('Guardado.'); }
-};
-
-async function compartir() {
+  const c = clientes.find(x => x.id === p.cliente_id);
+  const archivo = new File([crearPDF(p, c, config)], 'Presupuesto_' + c.nombre.replace(/[\\/:*?"<>|]/g, '') + '.pdf', { type: 'application/pdf' });
+  $('titulop').textContent = 'Presupuesto N° ' + p.numero + ' · ' + c.nombre;
+  aviso('');
   if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo] }); aviso(''); }
-    catch (e) {
-      if (e.name === 'AbortError') return aviso('');
-      $('compartir').textContent = 'Tocá de nuevo para abrir WhatsApp';
-      aviso('El PDF está listo. Tocá el botón verde otra vez.');
-    }
+    navigator.share({ files: [archivo] }).catch(e => { if (e.name !== 'AbortError') aviso('No se pudo abrir el menú para compartir. Tocá de nuevo.'); });
   } else {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(archivo); a.download = archivo.name; a.click();
     aviso('Este equipo no permite compartir: se descargó el PDF.');
   }
-}
-
-$('compartir').onclick = async () => {
-  if (archivo) return compartir();
-  ocupado(true);
-  const g = await guardarYEsperar();
-  ocupado(false);
-  if (!g) return;
-  $('titulop').textContent = 'Presupuesto N° ' + g.numero;
-  const c = clientes.find(x => x.id === g.cliente_id);
-  archivo = new File([crearPDF(g, c, config)], 'Presupuesto_' + c.nombre.replace(/[\\/:*?"<>|]/g, '') + '.pdf', { type: 'application/pdf' });
-  await compartir();
+  sincronizar();
 };
 $('volverp').onclick = () => { aviso(''); abrir(clientes.find(c => c.id === pActual.cliente_id)); };
 

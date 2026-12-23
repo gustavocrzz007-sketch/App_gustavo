@@ -5,10 +5,13 @@ function crearPDF(p, c, cfg) {
   const limpiar = t => String(t ?? '').replace(/\s+/g, ' ').replace(/[^\x20-\x7e\xa0-\xff]/g, '');
   // En negrita las letras son algo más anchas: se suma un 10 % de margen.
   const ancho = (t, s, b) => [...t].reduce((n, l) => n + (ANCHOS[l.normalize('NFD').charCodeAt(0) - 32] || 600), 0) * s / 1000 * (b ? 1.1 : 1);
+  const AZUL = '0.122 0.306 0.475', SUAVE = '0.89 0.925 0.96', NEGRO = '0.11 0.14 0.19', GRIS = '0.4 0.43 0.47', BLANCO = '1 1 1';
   const paginas = [[]];
-  let y = 800;
-  const lugar = alto => { if (y - alto < 50) { paginas.push([]); y = 800; } };
-  const poner = (t, x, s, b) => paginas.at(-1).push(`BT /F${b ? 2 : 1} ${s} Tf ${x.toFixed(1)} ${y} Td (${t.replace(/[\\()]/g, '\\$&')}) Tj ET`);
+  let y = 690;
+  const caja = (x, yy, w, h, color) => paginas.at(-1).push(`${color} rg ${x} ${yy} ${w} ${h} re f`);
+  const poner = (t, x, yy, s, b, color = NEGRO) => { t = limpiar(t); paginas.at(-1).push(`BT ${color} rg /F${b ? 2 : 1} ${s} Tf ${x.toFixed(1)} ${yy} Td (${t.replace(/[\\()]/g, '\\$&')}) Tj ET`); };
+  // Alinea a la derecha. Usa el ancho sin el margen extra de la negrita.
+  const der = (t, x, yy, s, b, color) => poner(t, x - ancho(limpiar(t), s) * (b ? 1.06 : 1), yy, s, b, color);
   const partir = (t, max, s, b) => {
     const filas = [''];
     limpiar(t).split(' ').forEach(palabra => {
@@ -22,39 +25,63 @@ function crearPDF(p, c, cfg) {
     });
     return filas;
   };
-  const texto = (t, s = 11, b = false) => partir(t, 495, s, b).forEach(f => { lugar(s + 5); poner(f, 50, s, b); y -= s + 5; });
-  const linea = () => { paginas.at(-1).push(`50 ${y + 6} m 545 ${y + 6} l S`); y -= 12; };
+  const lugar = alto => { if (y - alto < 75) { paginas.push([]); y = 790; } };
+  const texto = (t, s = 11, b = false, color = NEGRO, x = 40, max = 515) => partir(t, max, s, b).forEach(f => { lugar(s + 5); poner(f, x, y, s, b, color); y -= s + 5; });
 
-  texto(cfg.nombre_profesional, 18, true);
-  if (cfg.telefono) texto('Tel. ' + cfg.telefono);
-  if (cfg.cuit) texto('CUIT ' + cfg.cuit);
+  // Encabezado
   const claves = { Gas: 'gas', Electricidad: 'electricidad', 'Refrigeración': 'refrigeracion', 'Cartelería': 'carteleria' };
   const rubros = [...new Set(p.items.map(i => i.rubro))];
-  rubros.forEach(r => { if (cfg['matricula_' + claves[r]]) texto(`Matrícula ${r}: ${cfg['matricula_' + claves[r]]}`); });
-  y -= 8; linea();
-  texto(`PRESUPUESTO N° ${p.numero}`, 14, true);
-  texto(`Fecha: ${fechaAR(p.fecha)} · Válido por ${p.vigencia_dias} días`);
-  texto('Cliente: ' + c.nombre);
-  if (c.telefono) texto('Teléfono: ' + c.telefono);
-  if (p.direccion_trabajo) texto('Dirección del trabajo: ' + p.direccion_trabajo);
-  y -= 8; linea();
+  caja(0, 736, 595, 106, AZUL);
+  caja(40, 764, 48, 48, BLANCO);
+  poner(cfg.nombre_profesional.charAt(0), 54, 778, 30, true, AZUL);
+  let tam = 20;
+  while (tam > 11 && ancho(limpiar(cfg.nombre_profesional), tam, true) > 310) tam--;
+  poner(cfg.nombre_profesional, 104, 798, tam, true, BLANCO);
+  poner(Object.keys(claves).join(' · '), 104, 780, 9, false, BLANCO);
+  poner([cfg.telefono && 'Tel. ' + cfg.telefono, cfg.cuit && 'CUIT ' + cfg.cuit].filter(Boolean).join(' · '), 104, 766, 9, false, BLANCO);
+  const numero = 'PRE-' + String(p.numero).padStart(4, '0');
+  der('PRESUPUESTO', 555, 806, 11, true, BLANCO);
+  der(numero, 555, 787, 16, true, BLANCO);
+  der('Fecha: ' + fechaAR(p.fecha), 555, 768, 9, false, BLANCO);
+  const mats = rubros.filter(r => cfg['matricula_' + claves[r]]).map(r => `Mat. ${r}: ${cfg['matricula_' + claves[r]]}`);
+  if (mats.length) poner(mats.join(' · '), 104, 748, 8, false, BLANCO);
+
+  // Cliente
+  y = 708;
+  texto('CLIENTE', 9, true, GRIS);
+  texto(c.nombre, 15, true);
+  if (c.telefono) texto('Tel. ' + c.telefono, 10, false, GRIS);
+  if (p.direccion_trabajo) texto('Dirección del trabajo: ' + p.direccion_trabajo, 10, false, GRIS);
+  const hasta = new Date(p.fecha + 'T12:00:00Z'); hasta.setUTCDate(hasta.getUTCDate() + Number(p.vigencia_dias));
+  texto('Presupuesto válido hasta el ' + fechaAR(hasta.toISOString().slice(0, 10)), 10, false, GRIS);
+
+  // Detalle
+  const encabezado = () => { caja(40, y - 8, 515, 24, SUAVE); poner('DETALLE DEL TRABAJO', 50, y, 9, true, AZUL); der('IMPORTE', 545, y, 9, true, AZUL); y -= 26; };
+  y -= 14; lugar(80); encabezado();
   rubros.forEach(r => {
-    lugar(50); texto(r, 12, true);
     p.items.filter(i => i.rubro === r).forEach(i => {
-      const filas = partir(`${i.descripcion} (${String(i.cantidad).replace('.', ',')} x ${pesos(i.precio_unitario)})`, 350, 11);
-      const importe = limpiar(pesos(i.cantidad * i.precio_unitario));
-      filas.forEach((f, n) => { lugar(16); poner(f, 50, 11); if (!n) poner(importe, 545 - ancho(importe, 11), 11); y -= 16; });
+      const detalle = (i.descripcion || i.tipo) + (i.cantidad === 1 ? '' : ` (${String(i.cantidad).replace('.', ',')} x ${pesos(i.precio_unitario)})`);
+      const filas = partir(detalle, 370, 11);
+      if (y - filas.length * 15 - 20 < 75) { paginas.push([]); y = 790; encabezado(); }
+      der(pesos(i.cantidad * i.precio_unitario), 545, y, 11);
+      filas.forEach(f => { poner(f, 50, y, 11); y -= 15; });
+      poner(r, 50, y, 8, false, GRIS); y -= 10;
+      caja(40, y, 515, 0.8, '0.82 0.84 0.86'); y -= 17;
     });
-    y -= 6;
   });
-  linea();
-  texto('TOTAL: ' + pesos(total(p)), 14, true);
-  if (p.sena > 0) texto('Seña para comenzar: ' + pesos(p.sena));
+
+  // Total y condiciones
+  lugar(50);
+  caja(335, y - 24, 220, 36, AZUL);
+  poner('TOTAL', 347, y - 10, 10, true, BLANCO);
+  der(pesos(total(p)), 543, y - 11, 15, true, BLANCO);
+  y -= 50;
+  if (p.sena > 0) texto('Seña para comenzar: ' + pesos(p.sena), 11, true);
   if (cfg.forma_pago) texto('Forma de pago: ' + cfg.forma_pago);
-  if (cfg.aclaraciones) { y -= 6; texto(cfg.aclaraciones, 11, true); }
-  lugar(90); y -= 40;
-  texto('Acepto el presupuesto', 11, true); y -= 20;
-  texto('Firma: ______________________   Aclaración: ______________________');
+  if (cfg.aclaraciones) { y -= 6; texto(cfg.aclaraciones, 10, false, GRIS); }
+  lugar(70); y -= 45;
+  texto('Acepto el presupuesto. Firma y aclaración: ______________________________', 10, false, GRIS);
+  paginas.forEach(pg => pg.push(`0.82 0.84 0.86 rg 40 55 515 0.8 re f`, `BT ${GRIS} rg /F1 9 Tf 40 40 Td (${limpiar(cfg.nombre_profesional).replace(/[\\()]/g, '\\$&')}) Tj ET`));
 
   const obj = ['<</Type/Catalog/Pages 2 0 R>>', '',
     '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>',
