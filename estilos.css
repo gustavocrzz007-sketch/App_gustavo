@@ -23,7 +23,7 @@ button:disabled{opacity:.5}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
 td{padding:12px 8px;border-bottom:1px solid #dde3ea}
 td+td{text-align:right;white-space:nowrap}
-tr:first-child{background:#e3ecf6;font-size:14px;font-weight:700}
-tr:last-child{font-weight:700;color:#0b7a3b}
-.perdida tr:last-child{color:#b00020}
-#cobrado{font-weight:700}
+#saldo tr:first-child{background:#e3ecf6;font-size:14px;font-weight:700}
+#saldo tr:last-child{font-weight:700;color:#0b7a3b}
+#saldo.perdida tr:last-child{color:#b00020}
+#cobrado{margin-top:12px;font-weight:700}

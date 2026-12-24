@@ -114,6 +114,6 @@ $('probar').onclick = async () => {
   catch { aviso('No hay conexión con el servidor.'); }
 };
 window.addEventListener('online', sincronizar);
-$('version').textContent = '1.0';
+$('version').textContent = '1.1';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 if (token) { ver('lista'); dibujar(); sincronizar(); } else ver('ingreso');
