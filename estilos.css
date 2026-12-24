@@ -20,3 +20,10 @@ button:disabled{opacity:.5}
 #aviso:not(:empty){position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px;background:#fff1b8;z-index:5}
 #pisa{color:#b00020;font-weight:700}
 #saldo,#totaldeuda{font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+td{padding:12px 8px;border-bottom:1px solid #dde3ea}
+td+td{text-align:right;white-space:nowrap}
+tr:first-child{background:#e3ecf6;font-size:14px;font-weight:700}
+tr:last-child{font-weight:700;color:#0b7a3b}
+.perdida tr:last-child{color:#b00020}
+#cobrado{font-weight:700}

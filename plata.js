@@ -17,8 +17,18 @@ function mostrarPlata(t) {
   $('plata').hidden = !trabajos.some(x => x.id === t.id);
   const cobros = movsDe(t.id, 'Cobros'), costos = movsDe(t.id, 'Costos');
   const vehiculo = (t.km || 0) * Number(config.costo_km || 0);
-  $('saldo').textContent = `Cobrado: ${pesos(sumar(cobros))} · Falta cobrar: ${pesos(saldoDe(t))} · Gastos: ${pesos(sumar(costos))}` +
-    (vehiculo ? ` · Vehículo: ${pesos(vehiculo)}` : '') + ` · Ganancia: ${pesos(t.importe_acordado - sumar(costos) - vehiculo)}`;
+  const base = t.importe_acordado, gastos = sumar(costos), ganancia = base - gastos - vehiculo;
+  const pct = n => base > 0 ? (n / base * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' %' : '—';
+  const filas = [['Concepto', 'Importe', '%'], ['Presupuestado', pesos(base), pct(base)], ['Gastos', pesos(gastos), pct(gastos)],
+    ...(vehiculo ? [['Vehículo (km)', pesos(vehiculo), pct(vehiculo)]] : []),
+    ['Ganancia (margen)', pesos(ganancia), pct(ganancia)]];
+  $('saldo').textContent = '';
+  filas.forEach(f => {
+    const tr = $('saldo').insertRow();
+    f.forEach(v => tr.insertCell().textContent = v);
+  });
+  $('saldo').classList.toggle('perdida', ganancia < 0);
+  $('cobrado').textContent = `Cobrado: ${pesos(sumar(cobros))} · Falta cobrar: ${pesos(saldoDe(t))}`;
   $('movs').textContent = '';
   [...cobros, ...costos].forEach(m => renglonMov($('movs'), m, () => abrirTrabajo(trabajos.find(x => x.id === t.id))));
 }
