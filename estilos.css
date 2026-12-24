@@ -18,3 +18,4 @@ select{box-sizing:border-box;width:100%;font:inherit;font-size:18px;padding:13px
 .wa{background:#0b7a3b}
 button:disabled{opacity:.5}
 #aviso:not(:empty){position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px;background:#fff1b8;z-index:5}
+#pisa{color:#b00020;font-weight:700}

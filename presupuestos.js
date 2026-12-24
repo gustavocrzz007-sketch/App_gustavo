@@ -4,6 +4,7 @@ const total = p => p.items.reduce((s, i) => s + i.cantidad * i.precio_unitario, 
 const fechaAR = f => f.split('-').reverse().join('/');
 
 function mostrarPresupuestos(c) {
+  mostrarTrabajos(c);
   $('propios').hidden = !c.id;
   const ul = $('presupuestos');
   ul.textContent = '';

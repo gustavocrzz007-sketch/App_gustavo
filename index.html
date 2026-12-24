@@ -12,6 +12,7 @@
 </form>
 <section id="lista" hidden>
   <input id="buscar" type="search" placeholder="Buscar cliente">
+  <button id="veragenda" class="gris">Agenda de trabajos</button>
   <button id="nuevo">+ Cliente nuevo</button>
   <ul id="clientes"></ul>
   <button id="misdatos" class="gris">Mis datos (lo que sale en el PDF)</button>
@@ -24,7 +25,7 @@
   <label>Observaciones<textarea name="observaciones"></textarea></label>
   <button>Guardar</button><button type="button" id="volver" class="gris">Volver</button>
 </form>
-<section id="propios" hidden><h3>Presupuestos</h3><button id="nuevop">+ Presupuesto</button><ul id="presupuestos"></ul></section>
+<section id="propios" hidden><h3>Presupuestos</h3><button id="nuevop">+ Presupuesto</button><ul id="presupuestos"></ul><h3>Trabajos</h3><button id="nuevot">+ Trabajo sin presupuesto</button><ul id="trabajosc"></ul></section>
 <form id="presu" hidden>
   <h3 id="titulop"></h3>
   <label>Fecha<input name="fecha" type="date" required></label>
@@ -38,7 +39,21 @@
   <label>Estado<select name="estado"><option>Borrador</option><option>Enviado</option><option>En seguimiento</option><option>Aprobado</option><option>Rechazado</option><option>Vencido</option></select></label>
   <button type="button" id="compartir" class="wa">Compartir presupuesto por WhatsApp</button>
   <button class="gris">Solo guardar</button>
+  <button type="button" id="atrabajo">Pasar a trabajo</button>
   <button type="button" id="volverp" class="gris">Volver</button>
+</form>
+<section id="agenda" hidden><h3>Agenda</h3><ul id="listaagenda"></ul><button id="volvera" class="gris">Volver</button></section>
+<form id="trab" hidden>
+  <h3 id="titulot"></h3>
+  <label>Qué hay que hacer<textarea name="descripcion"></textarea></label>
+  <label>Dirección<input name="direccion"></label>
+  <label>Fecha programada<input name="fecha_programada" type="date"></label>
+  <label>Días de trabajo<input name="dias" type="number" min="0.5" step="0.5" required></label>
+  <p id="pisa"></p>
+  <label>Importe acordado $<input name="importe_acordado" type="number" min="0" step="any" required></label>
+  <label>Estado<select name="estado"><option>Pendiente de programar</option><option>Programado</option><option>En ejecución</option><option>Finalizado</option><option>Cancelado</option></select></label>
+  <label>Fecha de finalización<input name="fecha_fin" type="date"></label>
+  <button>Guardar trabajo</button><button type="button" id="volvert" class="gris">Volver</button>
 </form>
 <form id="datos" hidden>
   <div id="camposdatos"></div>
@@ -46,4 +61,4 @@
 </form>
 <footer>Versión <span id="version"></span> · <button id="probar" class="link">Probar conexión</button></footer>
 </main>
-<script src="config.js"></script><script src="pdf.js"></script><script src="app.js"></script><script src="presupuestos.js"></script></body></html>
+<script src="config.js"></script><script src="pdf.js"></script><script src="app.js"></script><script src="presupuestos.js"></script><script src="trabajos.js"></script></body></html>
