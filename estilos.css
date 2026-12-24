@@ -27,3 +27,6 @@ td+td{text-align:right;white-space:nowrap}
 #saldo tr:last-child{font-weight:700;color:#0b7a3b}
 #saldo.perdida tr:last-child{color:#b00020}
 #cobrado{margin-top:12px;font-weight:700}
+#resumenn td,#ranking td{font-size:15px}
+#ranking tr:first-child{background:#e3ecf6;font-weight:700}
+#mejor{font-size:19px;font-weight:700;color:#0b7a3b}

@@ -35,6 +35,8 @@ function abrirTrabajo(t) {
   tActual = t;
   $('trab').reset();
   for (const e of $('trab').querySelectorAll('[name]')) e.value = t[e.name] ?? '';
+  $('campoRubro').hidden = !!t.presupuesto_id;
+  if (!t.rubro) $('trab').elements.rubro.value = 'Gas';
   $('titulot').textContent = nombreDe(t.cliente_id) + ' · ' + t.origen;
   aviso(''); ver('trab'); avisarCruce(); mostrarPlata(t);
 }

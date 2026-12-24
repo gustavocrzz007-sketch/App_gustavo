@@ -13,6 +13,7 @@
 <section id="lista" hidden>
   <input id="buscar" type="search" placeholder="Buscar cliente">
   <button id="veragenda" class="gris">Agenda de trabajos</button>
+  <button id="vernumeros">📊 Números</button>
   <button id="vercobrar" class="gris">Por cobrar</button>
   <button id="gasto" class="gris">+ Gasto general o del vehículo</button>
   <button id="nuevo">+ Cliente nuevo</button>
@@ -47,6 +48,7 @@
 <section id="agenda" hidden><h3>Agenda</h3><ul id="listaagenda"></ul><button id="volvera" class="gris">Volver</button></section>
 <form id="trab" hidden>
   <h3 id="titulot"></h3>
+  <label id="campoRubro">Servicio<select name="rubro"><option>Gas</option><option>Electricidad</option><option>Refrigeración</option><option>Cartelería</option></select></label>
   <label>Qué hay que hacer<textarea name="descripcion"></textarea></label>
   <label>Dirección<input name="direccion"></label>
   <label>Fecha programada<input name="fecha_programada" type="date"></label>
@@ -74,10 +76,15 @@
 </form>
 <section id="deudas" hidden><h3>Por cobrar</h3><p id="totaldeuda"></p><ul id="listadeudas"></ul>
   <h3>Gastos generales</h3><ul id="generales"></ul><button id="volverde" class="gris">Volver</button></section>
+<section id="numeros" hidden><h3>Números</h3>
+  <label>Mes<select id="mes"></select></label>
+  <table id="resumenn"></table>
+  <h3>Rendimiento por servicio</h3><p id="mejor"></p><table id="ranking"></table>
+  <p><small id="notan"></small></p><button id="volvern" class="gris">Volver</button></section>
 <form id="datos" hidden>
   <div id="camposdatos"></div>
   <button>Guardar</button><button type="button" id="volverd" class="gris">Volver</button>
 </form>
 <footer>Versión <span id="version"></span> · <button id="probar" class="link">Probar conexión</button></footer>
 </main>
-<script src="config.js"></script><script src="pdf.js"></script><script src="app.js"></script><script src="presupuestos.js"></script><script src="trabajos.js"></script><script src="plata.js"></script></body></html>
+<script src="config.js"></script><script src="pdf.js"></script><script src="app.js"></script><script src="presupuestos.js"></script><script src="trabajos.js"></script><script src="plata.js"></script><script src="numeros.js"></script></body></html>

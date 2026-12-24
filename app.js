@@ -5,7 +5,7 @@ let token = leer('token', ''), clientes = leer('clientes', []), cola = leer('col
 let presupuestos = leer('presupuestos', []), config = leer('config', {}), trabajos = leer('trabajos', []), movimientos = leer('movimientos', []);
 
 const aviso = t => $('aviso').textContent = t;
-const ver = id => { ['ingreso', 'lista', 'ficha', 'presu', 'datos', 'agenda', 'trab', 'mov', 'deudas'].forEach(s => $(s).hidden = s !== id); if (id !== 'trab') $('plata').hidden = true; if (id !== 'ficha') $('propios').hidden = true; };
+const ver = id => { ['ingreso', 'lista', 'ficha', 'presu', 'datos', 'agenda', 'trab', 'mov', 'deudas', 'numeros'].forEach(s => $(s).hidden = s !== id); if (id !== 'trab') $('plata').hidden = true; if (id !== 'ficha') $('propios').hidden = true; };
 
 async function llamar(datos) {
   const r = await fetch(URL_API, { method: 'POST', body: JSON.stringify({ token, ...datos }) });
@@ -114,6 +114,6 @@ $('probar').onclick = async () => {
   catch { aviso('No hay conexión con el servidor.'); }
 };
 window.addEventListener('online', sincronizar);
-$('version').textContent = '1.1';
+$('version').textContent = '1.2';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 if (token) { ver('lista'); dibujar(); sincronizar(); } else ver('ingreso');
