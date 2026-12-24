@@ -30,3 +30,18 @@ td+td{text-align:right;white-space:nowrap}
 #resumenn td,#ranking td{font-size:15px}
 #ranking tr:first-child{background:#e3ecf6;font-weight:700}
 #mejor{font-size:19px;font-weight:700;color:#0b7a3b}
+.mesnav{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+.mesnav button{width:60px}
+#calendario{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+#calendario .nombre{font-size:13px;color:#566}
+#calendario .dia{background:#fff;border-radius:8px;min-height:46px;padding-top:4px;border:2px solid transparent}
+#calendario .hoy{font-weight:800;background:#e3ecf6}
+#calendario .elegido{border-color:#1c2430}
+#calendario i{display:block;height:6px;margin:3px 5px 0;border-radius:3px}
+i.prog,.leyenda .prog::before{background:#1f6fd1}
+i.ejec,.leyenda .ejec::before{background:#e8830c}
+i.fin,.leyenda .fin::before{background:#9aa3ad}
+.leyenda span{margin-right:12px;font-size:14px;white-space:nowrap}
+.leyenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}
+#estadoagenda{font-weight:700}
+#mesagenda{display:inline-block}#mesagenda::first-letter{text-transform:uppercase}

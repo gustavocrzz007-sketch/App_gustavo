@@ -45,7 +45,11 @@
   <button type="button" id="atrabajo">Pasar a trabajo</button>
   <button type="button" id="volverp" class="gris">Volver</button>
 </form>
-<section id="agenda" hidden><h3>Agenda</h3><ul id="listaagenda"></ul><button id="volvera" class="gris">Volver</button></section>
+<section id="agenda" hidden><h3>Agenda</h3><p id="estadoagenda"></p>
+  <div class="mesnav"><button id="antes">‹</button><strong id="mesagenda"></strong><button id="despues">›</button></div>
+  <div id="calendario"></div>
+  <p class="leyenda"><span class="prog">Programado</span> <span class="ejec">En ejecución</span> <span class="fin">Finalizado</span></p>
+  <h3 id="tituloagenda"></h3><ul id="listaagenda"></ul><button id="volvera" class="gris">Volver</button></section>
 <form id="trab" hidden>
   <h3 id="titulot"></h3>
   <label id="campoRubro">Servicio<select name="rubro"><option>Gas</option><option>Electricidad</option><option>Refrigeración</option><option>Cartelería</option></select></label>

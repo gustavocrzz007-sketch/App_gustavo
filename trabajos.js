@@ -46,15 +46,55 @@ function trabajoNuevo(datos) {
     dias: 1, fecha_fin: '', importe_acordado: '', estado: 'Pendiente de programar', ...datos });
 }
 
-function abrirAgenda() {
+let mesVisto = hoyAR().slice(0, 7), diaVisto = '';
+const CLASES = { Programado: 'prog', 'En ejecución': 'ejec', Finalizado: 'fin' };
+const ocupa = (t, dia) => t.fecha_programada && t.estado !== 'Cancelado' && t.fecha_programada <= dia && fin(t) >= dia;
+
+function dibujarAgenda() {
+  const [anio, mes] = mesVisto.split('-').map(Number);
+  const primero = new Date(Date.UTC(anio, mes - 1, 1)), largo = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+  $('mesagenda').textContent = primero.toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const caja = $('calendario');
+  caja.textContent = '';
+  const celda = (texto, clase) => { const e = document.createElement('div'); e.textContent = texto; e.className = clase; caja.append(e); return e; };
+  ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].forEach(d => celda(d, 'nombre'));
+  for (let i = 0; i < (primero.getUTCDay() + 6) % 7; i++) celda('', 'vacio');
+  const delMes = new Set();
+  for (let n = 1; n <= largo; n++) {
+    const dia = mesVisto + '-' + String(n).padStart(2, '0');
+    const suyos = trabajos.filter(t => ocupa(t, dia));
+    suyos.forEach(t => delMes.add(t));
+    const e = celda(n, 'dia' + (dia === hoyAR() ? ' hoy' : '') + (dia === diaVisto ? ' elegido' : ''));
+    suyos.slice(0, 3).forEach(t => { const m = document.createElement('i'); m.className = CLASES[t.estado] || 'prog'; e.append(m); });
+    e.onclick = () => { diaVisto = diaVisto === dia ? '' : dia; dibujarAgenda(); };
+  }
+  const cuantos = estado => trabajos.filter(t => t.estado === estado).length;
+  $('estadoagenda').textContent = `En ejecución: ${cuantos('En ejecución')} · Programados: ${cuantos('Programado')}`;
   const ul = $('listaagenda');
   ul.textContent = '';
-  // Primero lo que falta hacer, por fecha; al final lo terminado o cancelado.
-  const orden = t => (['Finalizado', 'Cancelado'].includes(t.estado) ? '1' : '0') + (t.fecha_programada || '9999');
-  [...trabajos].sort((a, b) => orden(a).localeCompare(orden(b))).forEach(t => renglon(ul, t, true));
-  if (!trabajos.length) ul.textContent = 'Todavía no hay trabajos. Cargalos desde la ficha del cliente.';
-  aviso(''); ver('agenda');
+  const lista = diaVisto ? trabajos.filter(t => ocupa(t, diaVisto)) : [...delMes];
+  $('tituloagenda').textContent = diaVisto ? 'Trabajos del ' + fechaAR(diaVisto) : 'Trabajos del mes';
+  lista.sort((a, b) => a.fecha_programada.localeCompare(b.fecha_programada)).forEach(t => renglon(ul, t, true));
+  if (!lista.length) ul.textContent = 'No hay nada agendado.';
+  const sinFecha = trabajos.filter(t => !t.fecha_programada && !['Finalizado', 'Cancelado'].includes(t.estado));
+  if (sinFecha.length && !diaVisto) {
+    const titulo = document.createElement('h3');
+    titulo.textContent = 'Sin fecha todavía';
+    ul.append(titulo);
+    sinFecha.forEach(t => renglon(ul, t, true));
+  }
 }
+
+function abrirAgenda() { aviso(''); ver('agenda'); dibujarAgenda(); }
+
+function moverMes(paso) {
+  const [anio, mes] = mesVisto.split('-').map(Number);
+  mesVisto = new Date(Date.UTC(anio, mes - 1 + paso, 1)).toISOString().slice(0, 7);
+  diaVisto = '';
+  dibujarAgenda();
+}
+$('antes').onclick = () => moverMes(-1);
+$('despues').onclick = () => moverMes(1);
 
 function volverDeTrabajo() {
   if (desdeAgenda) abrirAgenda(); else abrir(clientes.find(c => c.id === tActual.cliente_id));
