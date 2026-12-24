@@ -36,7 +36,7 @@ function abrirTrabajo(t) {
   $('trab').reset();
   for (const e of $('trab').querySelectorAll('[name]')) e.value = t[e.name] ?? '';
   $('titulot').textContent = nombreDe(t.cliente_id) + ' · ' + t.origen;
-  aviso(''); ver('trab'); avisarCruce();
+  aviso(''); ver('trab'); avisarCruce(); mostrarPlata(t);
 }
 
 function trabajoNuevo(datos) {
@@ -78,7 +78,7 @@ $('trab').oninput = avisarCruce;
 $('trab').onsubmit = e => {
   e.preventDefault();
   const t = { ...tActual, ...Object.fromEntries(new FormData(e.target)) };
-  t.dias = Number(t.dias); t.importe_acordado = Number(t.importe_acordado);
+  t.dias = Number(t.dias); t.km = Number(t.km); t.importe_acordado = Number(t.importe_acordado);
   if (t.fecha_programada && t.estado === 'Pendiente de programar') t.estado = 'Programado';
   if (t.estado === 'Finalizado' && !t.fecha_fin) t.fecha_fin = hoyAR();
   encolar(t); volverDeTrabajo(); sincronizar();

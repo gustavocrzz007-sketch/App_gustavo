@@ -2,10 +2,10 @@ const $ = id => document.getElementById(id);
 const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
 const grabar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 let token = leer('token', ''), clientes = leer('clientes', []), cola = leer('cola', []), editando = null, enviando = false;
-let presupuestos = leer('presupuestos', []), config = leer('config', {}), trabajos = leer('trabajos', []);
+let presupuestos = leer('presupuestos', []), config = leer('config', {}), trabajos = leer('trabajos', []), movimientos = leer('movimientos', []);
 
 const aviso = t => $('aviso').textContent = t;
-const ver = id => { ['ingreso', 'lista', 'ficha', 'presu', 'datos', 'agenda', 'trab'].forEach(s => $(s).hidden = s !== id); if (id !== 'ficha') $('propios').hidden = true; };
+const ver = id => { ['ingreso', 'lista', 'ficha', 'presu', 'datos', 'agenda', 'trab', 'mov', 'deudas'].forEach(s => $(s).hidden = s !== id); if (id !== 'trab') $('plata').hidden = true; if (id !== 'ficha') $('propios').hidden = true; };
 
 async function llamar(datos) {
   const r = await fetch(URL_API, { method: 'POST', body: JSON.stringify({ token, ...datos }) });
@@ -13,14 +13,14 @@ async function llamar(datos) {
 }
 
 function aplicar(c) {
-  const lista = c.items ? presupuestos : c.origen ? trabajos : clientes;
+  const lista = c.tabla ? movimientos : c.items ? presupuestos : c.origen ? trabajos : clientes;
   const i = lista.findIndex(x => x.id === c.id);
   if (i < 0) lista.push(c); else lista[i] = c;
 }
 
 function encolar(x) {
   aplicar(x); cola.push(x);
-  grabar('clientes', clientes); grabar('presupuestos', presupuestos); grabar('trabajos', trabajos); grabar('cola', cola);
+  grabar('clientes', clientes); grabar('presupuestos', presupuestos); grabar('trabajos', trabajos); grabar('movimientos', movimientos); grabar('cola', cola);
 }
 
 function dibujar() {
@@ -62,18 +62,18 @@ async function enviar() {
     let rechazo = '';
     while (cola.length) {
       const c = cola[0];
-      const r = await llamar(c.items ? { accion: 'guardarPresupuesto', presupuesto: c } : c.origen ? { accion: 'guardarTrabajo', trabajo: c } : { accion: 'guardarCliente', cliente: c });
+      const r = await llamar(c.tabla ? { accion: 'guardarMovimiento', movimiento: c } : c.items ? { accion: 'guardarPresupuesto', presupuesto: c } : c.origen ? { accion: 'guardarTrabajo', trabajo: c } : { accion: 'guardarCliente', cliente: c });
       if (!r.ok && r.codigo === 'SESION') return salirPorSesion(r.error);
       if (!r.ok && r.codigo !== 'DATOS') throw new Error(r.error);
-      if (!r.ok) rechazo = 'No se guardó ' + (c.items ? 'el presupuesto' : c.origen ? 'el trabajo' : c.nombre) + ': ' + r.error;
+      if (!r.ok) rechazo = 'No se guardó ' + (c.tabla ? 'el cobro o gasto' : c.items ? 'el presupuesto' : c.origen ? 'el trabajo' : c.nombre) + ': ' + r.error;
       cola.shift(); grabar('cola', cola);
     }
     const r = await llamar({ accion: 'datos' });
     if (r.codigo === 'SESION') return salirPorSesion(r.error);
     if (!r.ok) throw new Error(r.error);
-    clientes = r.clientes; presupuestos = r.presupuestos; config = r.config; trabajos = r.trabajos || trabajos;
+    clientes = r.clientes; presupuestos = r.presupuestos; config = r.config; trabajos = r.trabajos || trabajos; movimientos = r.movimientos || movimientos;
     cola.forEach(aplicar);
-    grabar('clientes', clientes); grabar('presupuestos', presupuestos); grabar('config', config); grabar('trabajos', trabajos);
+    grabar('clientes', clientes); grabar('presupuestos', presupuestos); grabar('config', config); grabar('trabajos', trabajos); grabar('movimientos', movimientos);
     aviso(rechazo);
     dibujar();
   } catch {
@@ -114,6 +114,6 @@ $('probar').onclick = async () => {
   catch { aviso('No hay conexión con el servidor.'); }
 };
 window.addEventListener('online', sincronizar);
-$('version').textContent = '0.8';
+$('version').textContent = '0.9';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 if (token) { ver('lista'); dibujar(); sincronizar(); } else ver('ingreso');

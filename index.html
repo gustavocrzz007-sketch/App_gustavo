@@ -13,6 +13,8 @@
 <section id="lista" hidden>
   <input id="buscar" type="search" placeholder="Buscar cliente">
   <button id="veragenda" class="gris">Agenda de trabajos</button>
+  <button id="vercobrar" class="gris">Por cobrar</button>
+  <button id="gasto" class="gris">+ Gasto general o del vehículo</button>
   <button id="nuevo">+ Cliente nuevo</button>
   <ul id="clientes"></ul>
   <button id="misdatos" class="gris">Mis datos (lo que sale en el PDF)</button>
@@ -52,13 +54,30 @@
   <p id="pisa"></p>
   <label>Importe acordado $<input name="importe_acordado" type="number" min="0" step="any" required></label>
   <label>Estado<select name="estado"><option>Pendiente de programar</option><option>Programado</option><option>En ejecución</option><option>Finalizado</option><option>Cancelado</option></select></label>
+  <label>Kilómetros recorridos<input name="km" type="number" min="0" step="any"></label>
   <label>Fecha de finalización<input name="fecha_fin" type="date"></label>
   <button>Guardar trabajo</button><button type="button" id="volvert" class="gris">Volver</button>
 </form>
+<section id="plata" hidden><h3>Plata del trabajo</h3><p id="saldo"></p>
+  <button id="cobro" class="wa">+ Cobro o seña</button><button id="costo">+ Gasto de este trabajo</button><ul id="movs"></ul></section>
+<form id="mov" hidden>
+  <h3 id="titulom"></h3>
+  <label>Importe $<input name="importe" type="number" min="1" step="any" required></label>
+  <label>Fecha<input name="fecha" type="date" required></label>
+  <div class="cobro"><label>Medio<select name="medio"><option>Efectivo</option><option>Transferencia</option><option>Otro</option></select></label>
+    <label>¿Es seña?<select name="es_sena"><option>No</option><option>Sí</option></select></label>
+    <label>Nota<input name="nota"></label></div>
+  <div class="costo"><label>Categoría<select name="categoria" id="categoria"></select></label>
+    <label>Detalle<input name="descripcion"></label>
+    <label>¿Ya lo pagaste?<select name="pagado"><option>Sí</option><option>No</option></select></label></div>
+  <button>Guardar</button><button type="button" id="anular" class="gris">Anular este registro</button><button type="button" id="volverm" class="gris">Volver</button>
+</form>
+<section id="deudas" hidden><h3>Por cobrar</h3><p id="totaldeuda"></p><ul id="listadeudas"></ul>
+  <h3>Gastos generales</h3><ul id="generales"></ul><button id="volverde" class="gris">Volver</button></section>
 <form id="datos" hidden>
   <div id="camposdatos"></div>
   <button>Guardar</button><button type="button" id="volverd" class="gris">Volver</button>
 </form>
 <footer>Versión <span id="version"></span> · <button id="probar" class="link">Probar conexión</button></footer>
 </main>
-<script src="config.js"></script><script src="pdf.js"></script><script src="app.js"></script><script src="presupuestos.js"></script><script src="trabajos.js"></script></body></html>
+<script src="config.js"></script><script src="pdf.js"></script><script src="app.js"></script><script src="presupuestos.js"></script><script src="trabajos.js"></script><script src="plata.js"></script></body></html>

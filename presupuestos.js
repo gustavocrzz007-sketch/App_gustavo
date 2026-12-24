@@ -122,7 +122,7 @@ $('volverp').onclick = () => { aviso(''); abrir(clientes.find(c => c.id === pAct
 const DATOS = { nombre_profesional: 'Nombre', telefono: 'Teléfono', cuit: 'CUIT', matricula_gas: 'Matrícula gas',
   matricula_electricidad: 'Matrícula electricidad', matricula_refrigeracion: 'Matrícula refrigeración', matricula_carteleria: 'Matrícula cartelería',
   forma_pago: 'Forma de pago', aclaraciones: 'Aclaraciones', vigencia_dias: 'Validez (días)', valor_hora: 'Valor de tu hora $ (no sale en el PDF)',
-  margen_objetivo_pct: 'Margen % (no sale en el PDF)' };
+  margen_objetivo_pct: 'Margen % (no sale en el PDF)', costo_km: 'Costo del vehículo por km $ (no sale en el PDF)' };
 $('misdatos').onclick = () => {
   if (!config.nombre_profesional) return aviso('Esperá que carguen los datos y probá de nuevo.');
   $('camposdatos').textContent = '';
